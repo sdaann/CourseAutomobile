@@ -29,3 +29,36 @@ Si les accents s'affichent mal : `export LANG=C.UTF-8`.
 sudo apt install junit5      # une seule fois (fournit junit-platform-console-standalone.jar)
 ./test.sh
 ```
+
+## Partie 3 — DevOps
+
+### Fichiers
+| Fichier | Rôle |
+|---|---|
+| `Jenkinsfile` | Pipeline : Compilation → Tests → Package → Archivage → Image Docker → Déploiement → Vérification |
+| `test.sh` | Compile et lance les tests JUnit 5 ; code de sortie ≠ 0 si un test échoue |
+| `Dockerfile` | Image `course-automobile` : Java 21 JRE + le jar, lancée en mode `--auto` |
+| `.dockerignore` | N'envoie au démon Docker que le jar (pas `.git`, pas les sources) |
+
+### Docker à la main (sans Jenkins)
+```sh
+javac -d build/classes $(find src/main -name "*.java")
+jar --create --file build/CourseAutomobile.jar --main-class fr.nanterre.course.ihm.Main -C build/classes .
+docker build -t course-automobile:1.0.0 -t course-automobile:latest .
+docker run --name course-automobile course-automobile          # séquentiel
+docker run --rm course-automobile pool                          # partie 2, pool de 3 threads
+```
+
+### Exploitation (exercice 4)
+```sh
+docker ps -a                                                    # conteneurs, y compris arrêtés
+docker logs course-automobile                                   # logs de la simulation
+docker inspect --format '{{.State.ExitCode}}' course-automobile # code de sortie (0 = succès)
+```
+
+### Version stable (exercice 3)
+```sh
+git checkout main
+git tag -a v1.0.0 -m "Version stable 1.0.0"
+git push origin v1.0.0
+```
