@@ -1,0 +1,9 @@
+# Contexte de build minimal (cours Docker p. 26)
+.git
+.idea/
+.vscode/
+out/
+build/
+!build/CourseAutomobile.jar
+*.log
+.env
